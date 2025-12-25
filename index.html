@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="version" content="1.0" />
+  <title>ASUS 實體鍵盤配置｜螢幕鍵盤高亮＋倉頡提示</title>
+  <style>
+    :root{
+      --bg:#0f1216; --key:#1a1f26; --key-top:#222834; --key-border:#2b3240; --legend:#e8edf2; --sub:#aab3bf;
+      --pressed:#3a6ff7; --pressed-glow:#3a6ff7aa;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0f1216,#0b0e12);color:#e9eef5;font-family:ui-sans-serif, system-ui, "Noto Sans TC","PingFang TC","Microsoft JhengHei", Arial, sans-serif;display:flex;flex-direction:column;min-height:100vh}
+    header{padding:14px 18px;border-bottom:1px solid #1d2230;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .title{font-weight:700;letter-spacing:.2px;display:flex;gap:10px;align-items:center}
+    .badge{font-size:12px;padding:2px 8px;border-radius:999px;background:#1c2330;color:#b9c3d3;border:1px solid #2a3242}
+    .panel{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#121722;border:1px solid #242c3a;padding:4px 8px;border-radius:8px;color:#d8e0ee}
+
+    main{padding:20px;display:grid;gap:16px;place-items:center}
+    .kb{display:grid;grid-template-columns: repeat(28, 1fr);gap:6px;width:min(1200px,96vw);user-select:none}
+    .row{display:contents}
+    .key{background:linear-gradient(#1a1f26,#121722);border:1px solid var(--key-border);border-bottom-color:#121722;color:var(--legend);border-radius:6px;padding:6px 8px;min-height:40px;display:flex;align-items:flex-start;justify-content:space-between;box-shadow: inset 0 1px 0 var(--key-top), 0 2px 6px #00000055;position:relative;transition:transform .02s linear, box-shadow .08s ease, background .12s ease;cursor:default}
+    .pri{font-weight:600;font-size:13px}
+    .sec{font-size:10px;color:var(--sub);opacity:.95}
+    .hint{position:absolute;right:6px;bottom:4px;font-size:10px;color:#cfe0ff;opacity:.95}
+    .key.pressed{background:linear-gradient(#2b77ff,#1a43a8);border-color:#2856c0;color:white;transform:translateY(1px);box-shadow:0 0 16px var(--pressed-glow), inset 0 1px 0 #4a86ff}
+
+    .space{grid-column:span 10;justify-content:center}
+    .w1{grid-column:span 1}.w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}.w5{grid-column:span 5}.w6{grid-column:span 6}.w7{grid-column:span 7}.w8{grid-column:span 8}.w9{grid-column:span 9}
+    .cluster{margin-top:8px;width:min(1200px,96vw);display:grid;gap:8px;grid-template-columns:3fr 2fr}
+    .legend{font-size:12px;color:#9aa6b7;line-height:1.5}
+    footer{padding:8px 20px 16px;color:#8f9bb0;font-size:12px;text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <span>🔵 ASUS 鍵盤螢幕對照</span>
+      <span class="badge">實體配置</span>
+    </div>
+    <div class="panel">
+      <span class="code" id="lastKey">—</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="keyboard" class="kb"></div>
+    <div class="cluster">
+      <div class="legend">
+        配置已根據你拍的 ASUS 鍵盤實體調整：<br>
+        - 矩形 Enter 鍵<br>
+        - 較短的左 Shift 與 Fn 鍵<br>
+        - 獨立方向鍵<br>
+        - 完整數字鍵區<br>
+        Fn 屬於硬體層，瀏覽器無法偵測，所以不會亮起。
+      </div>
+      <div class="legend">支援多鍵同時高亮，點擊螢幕鍵也能測試。</div>
+    </div>
+  </main>
+
+  <footer>Made for 阿吉｜ASUS 鍵盤實體映射</footer>
+
+  <script>
+    const rows = [
+      [ 
+        {code:'Escape',pri:'Esc',w:2},
+        {code:'F1',pri:'F1',w:2},{code:'F2',pri:'F2',w:2},{code:'F3',pri:'F3',w:2},{code:'F4',pri:'F4',w:2},{gap:1},
+        {code:'F5',pri:'F5',w:2},{code:'F6',pri:'F6',w:2},{code:'F7',pri:'F7',w:2},{code:'F8',pri:'F8',w:2},{gap:1},
+        {code:'F9',pri:'F9',w:2},{code:'F10',pri:'F10',w:2},{code:'F11',pri:'F11',w:2},{code:'F12',pri:'F12',w:2},{gap:1},
+        {code:'PrintScreen',pri:'PrtSc',w:2},{code:'ScrollLock',pri:'ScrLk',w:2},{code:'Pause',pri:'Pause',w:2},
+        {code:'MediaPlayPause',pri:'⏵/⏸',w:2},{code:'VolumeMute',pri:'🔇',w:2},{code:'VolumeDown',pri:'🔉',w:2},{code:'VolumeUp',pri:'🔊',w:2},
+        {gap:1},{code:'Power',pri:'⏻',w:2}
+      ],
+      [
+        {code:'Backquote',pri:'`',w:2},{code:'Digit1',pri:'1',w:2},{code:'Digit2',pri:'2',w:2},{code:'Digit3',pri:'3',w:2},{code:'Digit4',pri:'4',w:2},{code:'Digit5',pri:'5',w:2},
+        {code:'Digit6',pri:'6',w:2},{code:'Digit7',pri:'7',w:2},{code:'Digit8',pri:'8',w:2},{code:'Digit9',pri:'9',w:2},{code:'Digit0',pri:'0',w:2},
+        {code:'Minus',pri:'-',w:2},{code:'Equal',pri:'=',w:2},{code:'Backspace',pri:'Backspace',w:3},{gap:1},
+        {code:'Insert',pri:'Ins',w:2},{code:'Home',pri:'Home',w:2},{code:'PageUp',pri:'PgUp',w:2},
+        {gap:1},{code:'NumLock',pri:'Num',w:2},{code:'NumpadDivide',pri:'/',w:2},{code:'NumpadMultiply',pri:'*',w:2},{code:'NumpadSubtract',pri:'-',w:2}
+      ],
+      [
+        {code:'Tab',pri:'Tab',w:3},
+        {code:'KeyQ',pri:'Q',w:2},{code:'KeyW',pri:'W',w:2},{code:'KeyE',pri:'E',w:2},{code:'KeyR',pri:'R',w:2},{code:'KeyT',pri:'T',w:2},
+        {code:'KeyY',pri:'Y',w:2},{code:'KeyU',pri:'U',w:2},{code:'KeyI',pri:'I',w:2},{code:'KeyO',pri:'O',w:2},{code:'KeyP',pri:'P',w:2},
+        {code:'BracketLeft',pri:'[',w:2},{code:'BracketRight',pri:']',w:2},{code:'Backslash',pri:'\\',w:2},{gap:1},
+        {code:'Delete',pri:'Del',w:2},{code:'End',pri:'End',w:2},{code:'PageDown',pri:'PgDn',w:2},
+        {gap:1},{code:'Numpad7',pri:'7',w:2},{code:'Numpad8',pri:'8',w:2},{code:'Numpad9',pri:'9',w:2},{code:'NumpadAdd',pri:'+',w:2,spanRows:2}
+      ],
+      [
+        {code:'CapsLock',pri:'Caps',w:3},
+        {code:'KeyA',pri:'A',w:2},{code:'KeyS',pri:'S',w:2},{code:'KeyD',pri:'D',w:2},{code:'KeyF',pri:'F',w:2},{code:'KeyG',pri:'G',w:2},
+        {code:'KeyH',pri:'H',w:2},{code:'KeyJ',pri:'J',w:2},{code:'KeyK',pri:'K',w:2},{code:'KeyL',pri:'L',w:2},
+        {code:'Semicolon',pri:';',w:2},{code:'Quote',pri:"'",w:2},{code:'Enter',pri:'Enter',w:4},{gap:4},
+        {code:'Numpad4',pri:'4',w:2},{code:'Numpad5',pri:'5',w:2},{code:'Numpad6',pri:'6',w:2}
+      ],
+      [
+        {code:'ShiftLeft',pri:'Shift',w:4},
+        {code:'KeyZ',pri:'Z',w:2},{code:'KeyX',pri:'X',w:2},{code:'KeyC',pri:'C',w:2},{code:'KeyV',pri:'V',w:2},{code:'KeyB',pri:'B',w:2},
+        {code:'KeyN',pri:'N',w:2},{code:'KeyM',pri:'M',w:2},{code:'Comma',pri:',',w:2},{code:'Period',pri:'.',w:2},{code:'Slash',pri:'/',w:2},
+        {code:'ShiftRight',pri:'Shift',w:4},{gap:2},
+        {code:'ArrowUp',pri:'▲',w:2},{gap:1},
+        {code:'Numpad1',pri:'1',w:2},{code:'Numpad2',pri:'2',w:2},{code:'Numpad3',pri:'3',w:2},{code:'NumpadEnter',pri:'Enter',w:2,spanRows:2}
+      ],
+      [
+        {code:'ControlLeft',pri:'Ctrl',w:2},{code:'Fn',pri:'Fn',w:2},{code:'MetaLeft',pri:'Win',w:2},{code:'AltLeft',pri:'Alt',w:2},
+        {code:'Space',pri:'Space',w:10},
+        {code:'AltRight',pri:'Alt',w:2},{code:'ContextMenu',pri:'Menu',w:2},{code:'ControlRight',pri:'Ctrl',w:2},
+        {gap:1},{code:'ArrowLeft',pri:'◄',w:2},{code:'ArrowDown',pri:'▼',w:2},{code:'ArrowRight',pri:'►',w:2},{gap:1},
+        {code:'Numpad0',pri:'0',w:4},{code:'NumpadDecimal',pri:'.',w:2}
+      ]
+    ];
+
+    const kb=document.getElementById('keyboard');
+    function addKey({code,pri,sec,w=2,spanRows=1}){
+      const d=document.createElement('div');
+      d.className=`key w${w}`;
+      if(spanRows>1) d.style.gridRow=`span ${spanRows}`;
+      if(code) d.dataset.code=code;
+      d.innerHTML=`<span class="pri">${pri||''}</span><span class="sec">${sec||''}</span><span class="hint"></span>`;
+      d.addEventListener('pointerdown',()=>{if(!code)return;press(code);setTimeout(()=>release(code),120)});
+      kb.appendChild(d);
+    }
+    function addGap(c=1){const g=document.createElement('div');g.style.gridColumn=`span ${c}`;kb.appendChild(g)}
+    rows.forEach(r=>r.forEach(c=>c.gap?addGap(c.gap):addKey(c)));
+
+    const pressed=new Set();
+    const lastKey=document.getElementById('lastKey');
+    function press(code){const el=kb.querySelector(`[data-code="${CSS.escape(code)}"]`);if(!el)return;el.classList.add('pressed');pressed.add(code)}
+    function release(code){const el=kb.querySelector(`[data-code="${CSS.escape(code)}"]`);if(!el)return;el.classList.remove('pressed');pressed.delete(code)}
+    function clearAll(){pressed.forEach(code=>release(code));pressed.clear()}
+
+    window.addEventListener('keydown',e=>{if(!pressed.has(e.code))press(e.code);lastKey.textContent=`${e.code}${e.key?' ['+e.key+']':''}`},{capture:true});
+    window.addEventListener('keyup',e=>{release(e.code);lastKey.textContent=`${e.code}${e.key?' ['+e.key+']':''}`},{capture:true});
+    window.addEventListener('blur',clearAll);
+    window.addEventListener('visibilitychange',()=>{if(document.hidden)clearAll()});
+  </script>
+</body>
+</html>
